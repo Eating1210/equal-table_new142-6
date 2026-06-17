@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Equal Table - 填寫物資捐贈意願表單</title>
+    <style>
+        :root {
+            --primary-green: #115e59;   /* 夜幕森林綠 */
+            --forest-green: #14532d;    /* 深沉森林綠 */
+            --grass-green: #059669;     /* 翡翠極光綠 */
+            --mint-green: #ccfbf1;      /* 霓虹薄荷綠 */
+            --leaf-green: #99f6e4;      /* 耀眼嫩葉綠 */
+            --warm-bg: linear-gradient(135deg, #f4fbf5 0%, #fffdf0 50%, #eef9f0 100%); /* 精彩絢麗液態漸層背景 */
+            --text-dark: #0f291b;       /* 高對比深墨綠 */
+            --text-muted: #2d4a3e;      /* 質感灰綠 */
+            --border-color: rgba(5, 150, 105, 0.2);
+            --card-shadow: 0 12px 35px rgba(17, 94, 89, 0.08);
+            --hover-shadow: 0 20px 45px rgba(5, 150, 105, 0.22);
+        }
+
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Comic Sans MS', '微軟正黑體', 'PingFang TC', sans-serif; 
+            background: var(--warm-bg);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* 華麗動態背景裝飾 */
+        .bg-deco {
+            position: absolute;
+            font-size: 130px;
+            opacity: 0.06;
+            z-index: -1;
+            user-select: none;
+            filter: drop-shadow(0 8px 15px rgba(5, 150, 105, 0.1));
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-25px) rotate(12deg) scale(1.05); }
+            100% { transform: translateY(0px) rotate(0deg) scale(1); }
+        }
+
+        /* 頂部高質感導覽列 */
+        #top-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 2px solid var(--leaf-green);
+            padding: 15px 50px;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 2000;
+            box-shadow: 0 4px 25px rgba(17, 94, 89, 0.04);
+        }
+        .brand-zone { display: flex; align-items: center; gap: 12px; }
+        .brand-logo { font-size: 34px; animation: spin 5s linear infinite; display: inline-block; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .brand-name { font-size: 24px; font-weight: 900; color: var(--primary-green); letter-spacing: 1.5px; }
+        
+        .right-zone { display: flex; gap: 15px; align-items: center; }
+
+        .back-home-btn {
+            background: none;
+            border: 2px solid var(--forest-green);
+            padding: 8px 22px;
+            font-size: 15px;
+            color: var(--primary-green);
+            border-radius: 30px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .back-home-btn:hover { background: var(--mint-green); transform: scale(1.05); }
+
+        /* 中英翻譯切換按鈕 */
+        #lang-toggle {
+            background: linear-gradient(135deg, #ffffff, var(--mint-green));
+            color: var(--primary-green);
+            border: 2px solid var(--forest-green);
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(17, 94, 89, 0.08);
+        }
+        #lang-toggle:hover {
+            background: var(--primary-green);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* 表單主容器 */
+        .form-container {
+            max-width: 700px;
+            margin: 120px auto 80px auto;
+            padding: 0 20px;
+        }
+
+        /* 磨砂玻璃卡片 */
+        .form-card {
+            padding: 50px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 36px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(5, 150, 105, 0.08);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+        }
+        .form-card:hover {
+            box-shadow: var(--hover-shadow);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .form-header h2 {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--primary-green);
+            margin: 0 0 10px 0;
+            display: inline-block;
+            position: relative;
+        }
+        .form-header h2::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: 2px;
+            width: 100%; height: 14px;
+            z-index: -1;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--leaf-green), var(--mint-green));
+        }
+        .form-header p {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin: 5px 0 0 0;
+            line-height: 1.6;
+        }
+
+        /* 表單元素排版 */
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary-green);
+        }
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 15px;
+            border: 2px solid rgba(5, 150, 105, 0.15);
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            box-sizing: border-box;
+            color: var(--text-dark);
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--grass-green);
+            background: white;
+            box-shadow: 0 0 0 4px var(--mint-green);
+        }
+
+        /* 宿舍專用欄位並排結構 */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* 複選方塊樣式 */
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 15px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(5, 150, 105, 0.1);
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+        .checkbox-item input[type="checkbox"] {
+            margin-top: 4px;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--grass-green);
+            cursor: pointer;
+        }
+        .checkbox-item strong {
+            color: var(--primary-green);
+        }
+
+        /* 送出按鈕 */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--grass-green), var(--primary-green));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.3);
+            transition: all 0.3s ease;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            #top-navbar { flex-direction: column; height: auto; padding: 15px; gap: 12px; position: static; }
+            .form-container { margin-top: 20px; }
+            .form-card { padding: 30px 20px; border-radius: 24px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 背景飄浮大裝飾 -->
+<div class="bg-deco" style="top: 10%; left: 5%;">🥦</div>
+<div class="bg-deco" style="top: 40%; right: 4%; animation-delay: -2s;">🍏</div>
+<div class="bg-deco" style="top: 75%; left: 3%; animation-delay: -4s;">📦</div>
+
+<!-- 頂部導覽列 -->
+<nav id="top-navbar">
+    <div class="brand-zone">
+        <span class="brand-logo">🥗</span>
+        <span class="brand-name">The Equal Table</span>
+    </div>
+    <div class="right-zone">
+        <a href="index.html" class="back-home-btn" id="btn-back">⬅ 返回首頁</a>
+        <button id="lang-toggle">EN</button>
+    </div>
+</nav>
+
+<!-- 表單主體 -->
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2 id="form-main-title">期末退宿物資捐贈意願表</h2>
+            <p id="form-sub-title">親愛的住宿生：學期末搬新宿舍時，手邊多餘未拆封的泡麵、餅乾零食或乾淨的生活盥洗用品，別急著丟棄！填寫本表單，我們將會到宿舍幫您媒合募集，寄送給有需要的食物銀行！</p>
+        </div>
+
+        <form id="donationForm" onsubmit="handleSubmit(event)">
+            
+            <!-- 姓名與電話 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="userName" id="lbl-name">捐贈人姓名</label>
+                    <input type="text" id="userName" required placeholder="例如：元智小派">
+                </div>
+                <div class="form-group">
+                    <label for="userPhone" id="lbl-phone">聯絡電話</label>
+                    <input type="tel" id="userPhone" required placeholder="例如：0912-345678">
+                </div>
+            </div>
+
+            <!-- 宿舍專用資訊 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dormBuilding" id="lbl-dorm">居住宿舍別</label>
+                    <select id="dormBuilding" required>
+                        <option value="" disabled selected id="opt-dorm-default">請選擇您的宿舍大樓</option>
+                        <option value="dorm1" id="opt-dorm-1">第一宿舍(男一宿)</option>
+                        <option value="dorm2" id="opt-dorm-2">第二宿舍(男二宿)</option>
+                        <option value="dorm3" id="opt-dorm-3">第三宿舍(女一宿)</option>
+                        <option value="dorm4" id="opt-dorm-4">第四宿舍(女二宿)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="roomNumber" id="lbl-room">寢室房間號碼</label>
+                    <input type="text" id="roomNumber" required placeholder="例如：第一宿舍405-A">
+                </div>
+            </div>
+
+            <!-- 捐贈種類多選區 -->
+            <div class="form-group">
+                <label id="lbl-items-title">預計捐贈物資項目 (可複選)</label>
+                <div class="checkbox-grid">
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="itemType" value="noodles">
+                        <div id="chk-l1"><strong>即食主食類：</strong> 各式未開封泡麵、各類罐頭（麵筋、肉醬、鯖魚罐）與即食燕麥片。</div>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="itemType" value="snacks">
+                        <div id="chk-l2"><strong>零食與乾糧：</strong> 乾拌麵包、夾心餅乾、巧克力、堅果及各式未過期盒裝點心。</div>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" name="itemType" value="supplies">
+                        <div id="chk-l3"><strong>生活與即飲用品：</strong> 未拆封之保久乳、飲料、微波即食包，以及全新未使用的旅行洗沐生活用品。</div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 收物資時間與退宿時間 -->
+            <div class="form-group">
+                <label for="pickupTime" id="lbl-time">最方便志工前往「宿舍跑點回收」的時間</label>
+                <select id="pickupTime" required>
+                    <option value="" disabled selected id="opt-time-default">請選擇時間段</option>
+                    <option value="morning" id="opt-time-1">期末最後一週 中午 12:00 - 13:00</option>
+                    <option value="evening" id="opt-time-2">期末最後一週 傍晚 17:30 - 19:00</option>
+                    <option value="night" id="opt-time-3">期末最後一週 晚上 21:00 - 22:30 (最推薦)</option>
+                </select>
+            </div>
+
+            <!-- 備註說明 -->
+            <div class="form-group">
+                <label for="notes" id="lbl-notes">備註 / 物資細項簡述 (選填)</label>
+                <textarea id="notes" rows="3" placeholder="例如：有排骨雞麵 3 碗、樂事洋芋片 1 包、全新未拆封沐浴乳 1 罐..."></textarea>
+            </div>
+
+            <!-- 送出按鈕 -->
+            <button type="submit" class="submit-btn" id="btn-submit">✨ 確認送出意願表 ✨</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 🌟 中英翻譯字典
+    const i18n = {
+        zh: {
+            btnBack: "⬅ 返回首頁", langBtn: "EN",
+            formMainTitle: "期末退宿物資捐贈意願表",
+            formSubTitle: "親愛的住宿生：學期末搬新宿舍時，手邊多餘未拆封的泡麵、餅乾零食或乾淨的生活盥洗用品，別急著丟棄！填寫本表單，我們將會到宿舍幫您媒合募集，寄送給有需要的食物銀行！",
+            lblName: "捐贈人姓名", phName: "例如：元智小派",
+            lblPhone: "聯絡電話", phPhone: "例如：0912-345678",
+            lblDorm: "居住宿舍別", optDormDefault: "請選擇您的宿舍大樓",
+            optDorm1: "第一宿舍(男一宿)", optDorm2: "第二宿舍(男二宿)", optDorm3: "第三宿舍(女一宿)", optDorm4: "第四宿舍(女二宿)",
+            lblRoom: "寢室房間號碼", phRoom: "例如：第一宿舍405-A",
+            lblItemsTitle: "預計捐贈物資項目 (可複選)",
+            chkL1: "<strong>即食主食類：</strong> 各式未開封泡麵、各類罐頭（麵筋、肉醬、鯖魚罐）與即食燕麥片。",
+            chkL2: "<strong>零食與乾糧：</strong> 乾拌麵包、夾心餅乾、巧克力、堅果及各式未過期盒裝點心。",
+            chkL3: "<strong>生活與即飲用品：</strong> 未拆封之保久乳、飲料、微波即食包，以及全新未使用的旅行洗沐生活用品。",
+            lblTime: "最方便志工前往「宿舍跑點回收」的時間", optTimeDefault: "請選擇時間段",
+            optTime1: "期末最後一週 中午 12:00 - 13:00", optTime2: "期末最後一週 傍晚 17:30 - 19:00", optTime3: "期末最後一週 晚上 21:00 - 22:30 (最推薦)",
+            lblNotes: "備註 / 物資細項簡述 (選填)", phNotes: "例如：有排骨雞麵 3 碗、樂事洋芋片 1 包、全新未拆封沐浴乳 1 罐...",
+            btnSubmit: "✨ 確認送出意願表 ✨",
+            alertSuccess: "🎉 感謝您，{name}同學！\n\n您的物資捐贈意願已成功登記！\n小組志工將會在期末指定時間前往您登記的寢室【${room}】進行跑點物資回收。\n\nEvery bite counts. Every action matters! 🥗"
+        },
+        en: {
+            btnBack: " e.g., YZU Student", phName: "e.g., YZU Student",
+            btnBack: " e.g., 0912-345678", phPhone: "e.g., 0912-345678",
+            btnBack: "⬅ Back Home", langBtn: "中",
+            formMainTitle: "End of Semester Dorm Surplus Food Donation Form",
+            formSubTitle: "Dear Residents: When moving out at the end of the semester, don't discard your unopened instant noodles, snacks, or unused toiletries! Fill out this form, and our volunteers will collect them directly from your dorm room to support local food banks!",
+            lblName: "Donor Name", phName: "e.g., YZU Student",
+            lblPhone: "Contact Number", phPhone: "e.g., 0912-345678",
+            lblDorm: "Dormitory Building", optDormDefault: "Please select your dormitory building",
+            optDorm1: "Dormitory 1 (Male 1)", optDorm2: "Dormitory 2 (Male 2)", optDorm3: "Dormitory 3 (Female 1)", optDorm4: "Dormitory 4 (Female 2)",
+            lblRoom: "Dorm Room Number", phRoom: "e.g., Dorm 1 Room 405-A",
+            lblItemsTitle: "Donation Items (Select All That Apply)",
+            chkL1: "<strong>Instant Staples:</strong> Unopened instant noodles, instant dry noodles, vermicelli, oatmeal, and canned foods (gluten, minced meat, mackerel).",
+            chkL2: "<strong>Snacks & Dry Goods:</strong> Cookies, crackers, chocolate, nuts, and any unexpired boxed snacks or chocolate bars.",
+            chkL3: "<strong>Daily & Supplies:</strong> Sealed UHT milk, drinks, ready-to-eat microwave meal packs, and unused travel-size toiletries.",
+            lblTime: "Preferred Time for Volunteer Pick-up (Dorm Collection)", optTimeDefault: "Please select a time slot",
+            optTime1: "Final Week - Lunch Time 12:00 - 13:00", optTime2: "Final Week - Evening 17:30 - 19:00", optTime3: "Final Week - Night 21:00 - 22:30 (Highly Recommended)",
+            lblNotes: "Notes / Item Details (Optional)", phNotes: "e.g., 3 bowls of instant noodles, 1 pack of potato chips, 1 bottle of unopened body wash...",
+            btnSubmit: "✨ Confirm Donation ✨",
+            alertSuccess: "🎉 Thank you, student {name}!\n\nYour donation intention has been successfully recorded!\nOur team volunteers will visit your registered dorm room 【{room}】 at the designated time for on-site collection.\n\nEvery bite counts. Every action matters! 🥗"
+        }
+    };
+
+    let currentLang = 'zh';
+
+    function applyLang() {
+        const t = i18n[currentLang];
+        document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : 'en';
+        
+        // 置換靜態文字節點
+        document.getElementById('btn-back').textContent = t.btnBack;
+        document.getElementById('lang-toggle').textContent = t.langBtn;
+        document.getElementById('form-main-title').textContent = t.formMainTitle;
+        document.getElementById('form-sub-title').textContent = t.formSubTitle;
+        
+        document.getElementById('lbl-name').textContent = t.lblName;
+        document.getElementById('lbl-phone').textContent = t.lblPhone;
+        document.getElementById('lbl-dorm').textContent = t.lblDorm;
+        document.getElementById('lbl-room').textContent = t.lblRoom;
+        document.getElementById('lbl-items-title').textContent = t.lblItemsTitle;
+        document.getElementById('lbl-time').textContent = t.lblTime;
+        document.getElementById('lbl-notes').textContent = t.lblNotes;
+        
+        // 🌟 核心修正：增加未填寫資料時 Placeholder 提示文字的中英文同步置換屬性
+        document.getElementById('userName').placeholder = t.phName;
+        document.getElementById('userPhone').placeholder = t.phPhone;
+        document.getElementById('roomNumber').placeholder = t.phRoom;
+        document.getElementById('notes').placeholder = t.phNotes;
+        
+        document.getElementById('opt-dorm-default').textContent = t.optDormDefault;
+        document.getElementById('opt-dorm-1').textContent = t.optDorm1;
+        document.getElementById('opt-dorm-2').textContent = t.optDorm2;
+        document.getElementById('opt-dorm-3').textContent = t.optDorm3;
+        document.getElementById('opt-dorm-4').textContent = t.optDorm4;
+        
+        document.getElementById('chk-l1').innerHTML = t.chkL1;
+        document.getElementById('chk-l2').innerHTML = t.chkL2;
+        document.getElementById('chk-l3').innerHTML = t.chkL3;
+        
+        document.getElementById('opt-time-default').textContent = t.optTimeDefault;
+        document.getElementById('opt-time-1').textContent = t.optTime1;
+        document.getElementById('opt-time-2').textContent = t.optTime2;
+        document.getElementById('opt-time-3').textContent = t.optTime3;
+        
+        document.getElementById('btn-submit').textContent = t.btnSubmit;
+    }
+
+    // 翻譯切換按鈕事件
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        applyLang();
+    });
+
+    // 表單送出事件
+    function handleSubmit(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('userName').value;
+        const room = document.getElementById('roomNumber').value;
+        const t = i18n[currentLang];
+        
+        // 動態置換小組對話框內文
+        const successMsg = t.alertSuccess.replace('{name}', name).replace('{room}', room);
+        alert(successMsg);
+        
+        document.getElementById('donationForm').reset();
+    }
+
+    // 初始載入
+    applyLang();
+</script>
+</body>
+</html>

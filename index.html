@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Equal Table - 讓不完美變成完美</title>
+    <style>
+        :root {
+            --primary-green: #1b5e20;   /* 深森林綠 - 核心主色 */
+            --forest-green: #2e7d32;    /* 質感森林綠 - 導覽列與重要按鈕 */
+            --grass-green: #4caf50;     /* 活力草地綠 - 強調與徽章 */
+            --mint-green: #e8f5e9;      /* 清爽薄荷綠 - 輕盈底襯 */
+            --leaf-green: #a5d6a7;      /* 嫩葉綠 - 重點螢光線條 */
+            --emerald: #059669;         /* 寶石翠綠 - 點綴漸層色 */
+            --warm-bg: linear-gradient(135deg, #f4fbf5 0%, #fffdf0 50%, #eef9f0 100%); /* 炫彩液態漸層底色 */
+            --text-dark: #1b2e1c;       /* 濃綠深色 - 主標題文字 */
+            --text-muted: #4a5d4b;      /* 灰綠色 - 內文說明文字 */
+            --card-shadow: 0 12px 35px rgba(27, 94, 32, 0.08);
+            --hover-shadow: 0 20px 45px rgba(5, 150, 105, 0.22);
+        }
+
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Comic Sans MS', '微軟正黑體', 'PingFang TC', sans-serif; 
+            background: var(--warm-bg);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* 華麗動態背景裝飾 */
+        .bg-deco {
+            position: absolute;
+            font-size: 130px;
+            opacity: 0.08;
+            z-index: -1;
+            user-select: none;
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-25px) rotate(12deg) scale(1.05); }
+            100% { transform: translateY(0px) rotate(0deg) scale(1); }
+        }
+
+        /* 頂部高質感導覽列 */
+        #top-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 2px solid var(--leaf-green);
+            padding: 15px 50px;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 2000;
+            box-shadow: 0 4px 25px rgba(27, 94, 32, 0.04);
+            transition: all 0.3s ease;
+        }
+        
+        .brand-zone { display: flex; align-items: center; gap: 12px; }
+        .brand-logo { font-size: 34px; animation: spin 5s linear infinite; display: inline-block; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .brand-name { font-size: 24px; font-weight: 900; color: var(--primary-green); letter-spacing: 1.5px; }
+        
+        .nav-menu { display: flex; gap: 12px; align-items: center; }
+        .nav-item {
+            background: none;
+            border: none;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-dark);
+            border-radius: 30px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+        .nav-item:hover { background: var(--mint-green); color: var(--primary-green); transform: scale(1.05); }
+        .nav-item.active { background: var(--primary-green); color: white; box-shadow: 0 4px 12px rgba(27, 94, 32, 0.2); }
+        
+        /* 地圖耀眼按鈕 */
+        .nav-item.map-btn { 
+            background: linear-gradient(135deg, var(--grass-green), var(--emerald)); 
+            color: white;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+        }
+        .nav-item.map-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 22px rgba(5, 150, 105, 0.5);
+        }
+
+        /* 中英翻譯切換按鈕 */
+        #lang-toggle {
+            background: linear-gradient(135deg, #ffffff, var(--mint-green));
+            color: var(--primary-green);
+            border: 2px solid var(--forest-green);
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(27, 94, 32, 0.08);
+            font-family: inherit;
+        }
+        #lang-toggle:hover { background: var(--primary-green); color: white; transform: scale(1.05); }
+
+        /* RWD 手機版漢堡選單按鈕 */
+        .menu-toggle-btn {
+            display: none;
+            background: none;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 12px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .menu-toggle-btn:hover {
+            background: var(--mint-green);
+        }
+
+        /* 精彩滿版 Hero Banner 區塊 */
+        .hero-section {
+            background: linear-gradient(135deg, #b7e4c7 0%, #e8f5e9 50%, #fffde7 100%);
+            padding: 180px 20px 120px 20px;
+            text-align: center;
+            position: relative;
+            border-radius: 0 0 60px 60px;
+            box-shadow: 0 12px 40px rgba(27, 94, 32, 0.06);
+        }
+        .hero-title {
+            font-size: 56px;
+            font-weight: 900;
+            color: var(--primary-green);
+            margin: 0 0 18px 0;
+            text-shadow: 3px 3px 0px white;
+            letter-spacing: 2px;
+        }
+        .hero-subtitle {
+            font-size: 22px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+        .hero-pulse-btn {
+            display: inline-block;
+            padding: 18px 45px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, var(--forest-green), var(--emerald));
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 8px 30px rgba(5, 150, 105, 0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.6); }
+            70% { box-shadow: 0 0 0 22px rgba(5, 150, 105, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+        }
+        .hero-pulse-btn:hover { transform: translateY(-4px); }
+
+        /* 主內容容器 */
+        .container {
+            max-width: 950px;
+            margin: 0 auto 100px auto;
+            padding: 0 20px;
+        }
+        
+        section {
+            padding: 65px 50px;
+            margin-top: 50px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 36px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(5, 150, 105, 0.08);
+            scroll-margin-top: 100px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        section:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        /* 🌟 核心修正：改用 inline 漸層襯底。不管換行換到哪，螢光襯底都不會跑掉或衝出去 */
+        h2 {
+            font-size: 34px;
+            font-weight: 900;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: inline;
+            line-height: 1.6;
+            color: var(--primary-green);
+            background: linear-gradient(to top, transparent 15%, var(--leaf-green) 15%, var(--mint-green) 50%, transparent 50%);
+            padding: 0 4px;
+            border-radius: 6px;
+        }
+        /* 由於 h2 改成 inline，用包裝層確保段落會正確換行 */
+        .section-title-wrap {
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        h3 { font-size: 24px; font-weight: bold; margin-top: 40px; color: var(--forest-green); }
+        p, li { line-height: 2; font-size: 18px; color: var(--text-muted); }
+
+        /* 動態螢光筆效果 */
+        .highlight {
+            background: linear-gradient(100deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: var(--primary-green);
+        }
+
+        /* 雙色數據大看板 */
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 35px 0; }
+        .data-card { 
+            padding: 35px; 
+            border-radius: 28px; 
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.01);
+        }
+        .data-card:hover { transform: scale(1.04); }
+        .data-card.c1 { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border: 2px solid var(--grass-green); box-shadow: 0 6px 15px rgba(76, 175, 80, 0.1); }
+        .data-card.c2 { background: linear-gradient(135deg, #f1f8e9, #dcedc8); border: 2px solid #9ccc65; box-shadow: 0 6px 15px rgba(156, 204, 101, 0.1); }
+        .data-num { font-size: 46px; font-weight: 900; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .data-card.c1 .data-num { color: var(--primary-green); }
+        .data-card.c2 .data-num { color: #33691e; }
+        .data-label { font-weight: bold; color: var(--text-dark); font-size: 17px; }
+
+        /* 醜食對比方塊 */
+        .ugly-food-box {
+            display: flex;
+            gap: 25px;
+            margin: 40px 0;
+            background: linear-gradient(135deg, var(--mint-green), #f1f8e9);
+            padding: 30px;
+            border-radius: 28px;
+            border: 2px dashed var(--grass-green);
+        }
+        .ugly-card {
+            flex: 1;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .ugly-card:hover { border-color: var(--grass-green); transform: translateY(-5px); box-shadow: 0 8px 20px rgba(76, 175, 80, 0.1); }
+        .ugly-img { font-size: 72px; margin-bottom: 12px; animation: swing 3s ease-in-out infinite alternate; display: inline-block; }
+        @keyframes swing { 0% { transform: rotate(-6deg); } 100% { transform: rotate(6deg); } }
+        
+        /* 金句橫幅廣告 */
+        .quote-banner {
+            background: linear-gradient(135deg, #a5d6a7, var(--grass-green));
+            color: white;
+            padding: 22px 35px;
+            font-weight: 900;
+            font-size: 24px;
+            margin: 35px 0;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.25);
+            letter-spacing: 0.8px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* 綠色勾勾美化列表 */
+        ul.playful-list { list-style: none; padding-left: 5px; }
+        ul.playful-list li { position: relative; padding-left: 35px; margin-bottom: 18px; }
+        ul.playful-list li::before {
+            content: '✔';
+            position: absolute;
+            left: 0; top: 3px;
+            width: 22px; height: 22px;
+            background: var(--mint-green);
+            color: var(--primary-green);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: bold;
+            box-shadow: 0 2px 5px rgba(27, 94, 32, 0.1);
+        }
+
+        /* 豐富炫彩互動按鈕 */
+        .cta-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 15px 36px;
+            background: linear-gradient(135deg, var(--grass-green), var(--emerald));
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 17px;
+            box-shadow: 0 6px 22px rgba(5, 150, 105, 0.35);
+            transition: all 0.3s ease;
+        }
+        .cta-btn:hover { transform: scale(1.05) translateY(-2px); box-shadow: 0 8px 28px rgba(5, 150, 105, 0.5); }
+
+        /* 手機與平板電腦的響應式媒體查詢 (RWD CSS) */
+        @media (max-width: 991px) {
+            .hero-section { padding: 160px 20px 100px 20px; }
+            .hero-title { font-size: 46px; }
+            section { padding: 50px 35px; }
+        }
+
+        @media (max-width: 768px) {
+            /* 導覽列摺疊邏輯 */
+            #top-navbar { padding: 15px 25px; }
+            .menu-toggle-btn { display: block; } 
+            
+            .nav-menu {
+                display: none; 
+                flex-direction: column;
+                width: 100%;
+                position: absolute;
+                top: 65px; left: 0;
+                background: rgba(255, 255, 255, 0.98);
+                border-bottom: 2px solid var(--leaf-green);
+                padding: 15px 0;
+                gap: 10px;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            }
+            .nav-menu.active { display: flex; }
+            .nav-item { width: 80%; padding: 12px 0; }
+            #lang-toggle { width: auto; margin: 5px auto; }
+
+            /* 內文版面自適應調整為單欄排版 */
+            .hero-section { padding: 130px 15px 80px 15px; border-radius: 0 0 35px 35px; }
+            .hero-title { font-size: 34px; letter-spacing: 1px; }
+            .hero-subtitle { font-size: 18px; margin-bottom: 30px; }
+            .hero-pulse-btn { padding: 15px 35px; font-size: 18px; }
+
+            .container { margin-bottom: 60px; }
+            section { padding: 40px 20px; border-radius: 28px; margin-top: 30px; }
+            h2 { font-size: 26px; }
+
+            .data-grid { grid-template-columns: 1fr; gap: 20px; } 
+            .ugly-food-box { flex-direction: column; gap: 15px; padding: 20px; } 
+            .quote-banner { font-size: 18px; padding: 18px 20px; }
+            ul.playful-list li { padding-left: 30px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 背景飄浮大裝飾 -->
+<div class="bg-deco" style="top: 70%; left: 2%; animation-delay: -4s;">🥬</div>
+<div class="bg-deco" style="top: 88%; right: 5%; animation-delay: -1s;">💚</div>
+<div class="bg-deco" style="top: 150%; left: 4%;">🥦</div>
+<div class="bg-deco" style="top: 200%; right: 3%; animation-delay: -2s;">🍏</div>
+
+<!-- 頂部高質感導覽列 -->
+<nav id="top-navbar">
+    <div class="brand-zone">
+        <span class="brand-logo">🥗</span>
+        <span class="brand-name">The Equal Table</span>
+    </div>
+    <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Toggle Navigation">☰</button>
+    
+    <div class="nav-menu" id="navMenu">
+        <a href="#about" class="nav-item active" id="m-about">核心理念</a>
+        <a href="#uglyfood" class="nav-item" id="m-ugly">醜食運動</a>
+        <a href="#collection" class="nav-item" id="m-collect">物資募集</a>
+        <a href="foodbank.html" class="nav-item map-btn" id="m-map">互動地圖 📍</a>
+        <button id="lang-toggle">EN</button>
+    </div>
+</nav>
+
+<!-- 滿版英雄歡迎大看板 -->
+<header class="hero-section">
+    <h1 class="hero-title" id="hero-title">THE EQUAL TABLE</h1>
+    <p class="hero-subtitle" id="hero-subtitle">減輕糧食錯置・共享社區溫暖 🌟</p>
+    <a href="foodbank.html" class="hero-pulse-btn" id="hero-btn">📍 點我開啟互動地圖</a>
+</header>
+
+<div class="container">
+    
+    <!-- 1. 核心理念區塊 -->
+    <section id="about">
+        <div class="section-title-wrap">
+            <h2 id="about-title">核心理念與痛點</h2>
+        </div>
+        <p id="about-p1">「The Equal Table」旨在打破食物資源分配不均的惡性循環，重新串聯社區互助網絡。我們相信，解決飢餓問題的關鍵往往不在於供不應求，而是資源的錯置與浪費。</p>
+        
+        <!-- 數據大字報 -->
+        <div class="data-grid">
+            <div class="data-card c1">
+                <div class="data-num" id="about-d1-num">405 萬噸</div>
+                <div class="data-label" id="about-d1-txt">台灣年產糧食損耗 📉</div>
+            </div>
+            <div class="data-card c2">
+                <div class="data-num" id="about-d2-num">2,000 噸</div>
+                <div class="data-label" id="about-d2-txt">台灣每日廚餘剩食 ⚠️</div>
+            </div>
+        </div>
+
+        <h3 id="about-h1">為什麼這項行動迫切需要？</h3>
+        <ul class="playful-list">
+            <li id="about-l1"><strong>保障基本人權，扶持在地弱勢：</strong> 許多低收入家庭、獨居長者與邊緣兒童仍深受糧食安全困擾，溫飽是前進的起點。</li>
+            <li id="about-l2"><strong>資源重新媒合：</strong> 當餐廳或市場產生剩餘物資的同時，另一端卻有人面臨斷炊，我們期盼透過數位地圖平台<span class="highlight" id="about-hl">消弭此資訊落差</span>。</li>
+            <li id="about-l3"><strong>建立永續韌性社區：</strong> 推廣續食共享概念，活化大眾對永續發展與零廢棄的社會責任。</li>
+        </ul>
+    </section>
+
+    <!-- 2. 醜食運動區塊 -->
+    <section id="uglyfood">
+        <div class="section-title-wrap">
+            <h2 id="ugly-title">醜食運動（The Ugly Food Movement）</h2>
+        </div>
+        <p id="ugly-p1">在傳統市場與通路中，無數外觀畸形、不完美但營養價值絲毫不減的蔬果，往往在進入市場前就被無情拋棄，造成大量的浪費。</p>
+        
+        <!-- 經典金句大招牌 -->
+        <div class="quote-banner" id="ugly-quote">
+            "Don't judge a food by its look. Ugly food, same good!" 🥳
+        </div>
+
+        <!-- 醜食趣味卡片對比 -->
+        <div class="ugly-food-box">
+            <div class="ugly-card">
+                <div class="ugly-img">🍏</div>
+                <strong id="ugly-c1-t">傳統商業定義</strong>
+                <p id="ugly-c1-p" style="font-size:14.5px; margin:8px 0 0 0; color:var(--text-muted);">外觀完美無瑕，往往伴隨著更高的精挑細選成本與資源浪費。</p>
+            </div>
+            <div class="ugly-card">
+                <div class="ugly-img">🥔</div>
+                <strong id="ugly-c2-t">不完美但珍貴</strong>
+                <p id="ugly-c2-p" style="font-size:14.5px; margin:8px 0 0 0; color:var(--text-muted);">形狀奇特好笑，卻蘊含相同的大自然滋味與充足營養。</p>
+            </div>
+        </div>
+        <h3 id="ugly-h1">從你我日常做起</h3>
+        <p id="ugly-p2">我們鼓勵大學生與社區居民，在日常點餐時落實<span class="highlight" id="ugly-hl">「吃多少、點多少」</span>與「珍惜醜食不挑剔」的思維，支持全球 SDG 2 消除飢餓。</p>
+    </section>
+
+    <!-- 3. 物資募集計畫區塊 -->
+    <section id="collection">
+        <div class="section-title-wrap">
+            <h2 id="col-title">期末跑點！剩餘物資募集計畫</h2>
+        </div>
+        <p id="col-p1">每到學期末，許多離校、搬宿的同學們常有多餘卻未拆封的乾糧、生活用品。為了不浪費這些寶貴物資，我們發起了募集專案。</p>
+        
+        <!-- 大學住宿生物物資清單 -->
+        <h3 id="col-h1">📦 接受募集物資種類</h3>
+        <ul class="playful-list">
+            <li id="col-l1"><strong>即食主食類：</strong> 各式未開封泡麵、各類罐頭（麵筋、肉醬、鯖魚罐）與即食燕麥片。</li>
+            <li id="col-l2"><strong>零食與乾糧：</strong> 乾拌麵包、夾心餅乾、巧克力、堅果及各式未過期盒裝點心與巧克力棒。</li>
+            <li id="col-l3"><strong>生活與即飲用品：</strong> 未拆封之保久乳、飲料、微波即食調理包，以及全新未拆封使用的旅行洗沐生活用品。</li>
+        </ul>
+
+        <h3 id="col-h2">🏃 如何參與？</h3>
+        <p id="col-p2">我們將於每學期最後兩週，在校園指定據點設置物資回收站。收集後的物資將經過分類盤點，第一時間精準配送至鄰近的合作食物銀行。</p>
+        <a href="form.html" class="cta-btn" id="col-btn">✨ 填寫物資捐贈意願表單 ✨</a>
+    </section>
+
+</div>
+
+<script>
+    // 多國語言字典對照表
+    const i18n = {
+        zh: {
+            mAbout: "核心理念", mUgly: "醜食運動", mCollect: "物資募集", mMap: "互動地圖 📍", langBtn: "EN",
+            heroTitle: "THE EQUAL TABLE", heroSubtitle: "減輕糧食錯置・共享社區溫暖 🌟", heroBtn: "📍 點我開啟互動地圖",
+            aboutTitle: "核心理念與痛點",
+            aboutP1: "「The Equal Table」旨在打破食物資源分配不均的惡性循環，重新串聯社區互助網絡。我們相信，解決飢餓問題的關鍵往往不在於供不應求，而是資源的錯置與浪費。",
+            aboutD1Num: "405 萬噸", aboutD1Txt: "台灣年產糧食損耗 📉",
+            aboutD2Num: "2,000 噸", aboutD2Txt: "台灣每日廚餘剩食 ⚠️",
+            aboutH1: "為什麼這項行動迫切需要？",
+            aboutL1: "<strong>保障基本人權，扶持在地弱勢：</strong> 許多低收入家庭、獨居長者與邊緣兒童仍深受糧食安全困擾，溫飽是前進的起點。",
+            aboutL2: "<strong>資源重新媒合：</strong> 當餐廳或市場產生剩餘物資的同時，另一端卻有人面臨斷炊，我們期盼透過數位地圖平台<span class='highlight'>消弭此資訊落差</span>。",
+            aboutL3: "<strong>建立永續韌性社區：</strong> 推廣續食共享概念，活化大眾對永續發展與零廢棄的社會責任。",
+            uglyTitle: "醜食運動（The Ugly Food Movement）",
+            uglyP1: "在傳統市場與通路中，無數外觀畸形、不完美但營養價值絲䏼不減的蔬果，往往在進入市場前就被無情拋棄，造成大量的浪費。",
+            uglyQuote: "\"Don't judge a food by its look. Ugly food, same good!\" 🥳",
+            uglyC1T: "傳統商業定義", uglyC1P: "外觀完美無瑕，往往伴隨著更高的精挑細選成本與資源浪費。",
+            uglyC2T: "不完美但珍貴", uglyC2P: "形狀奇特好笑，卻蘊含相同的大自然滋味與充足營養。",
+            uglyH1: "從你我日常做起",
+            uglyP2: "我們鼓勵大學生與社區居民，在日常點餐時落實<span class='highlight'>「吃多少、點多少」</span>與「珍惜醜食不挑剔」的思維，支持全球 SDG 2 消除飢餓。",
+            colTitle: "期末跑點！剩餘物資募集計畫",
+            colP1: "每到學期末，許多離校、搬宿的同學們常有多餘卻未拆封的乾糧、生活用品。為了不浪費這些寶貴物資，我們發起了募集專案。",
+            colH1: "📦 接受募集物資種類",
+            colL1: "<strong>即食主食類：</strong> 各式未開封泡麵、各類罐頭（麵筋、肉醬、鯖魚罐）與即食燕麥片。",
+            colL2: "<strong>零食與乾糧：</strong> 乾拌麵包、夾心餅乾、巧克力、堅果及各式未過期盒裝點心與巧克力棒。",
+            colL3: "<strong>生活與即飲用品：</strong> 未拆封之保久乳、飲料、微波即食調理包，以及全新未拆封使用的旅行洗沐生活用品。",
+            colH2: "🏃 如何參與？",
+            colP2: "我們將於每學期最後兩週，在校園指定據點設置物資回收站。收集後的物資將經過分類盤點，第一時間精準配送至鄰近的合作食物銀行。",
+            colBtn: "✨ 填寫物資捐贈意願表單 ✨"
+        },
+        en: {
+            mAbout: "Mission", mUgly: "Ugly Food", mCollect: "Collection", mMap: "Interactive Map 📍", langBtn: "中",
+            heroTitle: "THE EQUAL TABLE", heroSubtitle: "Bridging Food, Sharing Hope, Ending Hunger 🌟", heroBtn: "📍 Open Interactive Map",
+            aboutTitle: "Core Philosophy & Issues",
+            aboutP1: "'The Equal Table' aims to break the vicious cycle of unequal food distribution and rebuild a supportive community network. Hunger is often an issue of misallocation rather than supply shortage.",
+            aboutD1Num: "4.05M Tons", aboutD1Txt: "Annual Food Loss in Taiwan 📉",
+            aboutD2Num: "2,000 Tons", aboutD2Txt: "Daily Food Waste in Taiwan ⚠️",
+            aboutH1: "Why Does It Matter?",
+            aboutL1: "<strong>Human Rights & Vulnerable Groups:</strong> Low-income families, elderly individuals living alone, and underprivileged children face food insecurity. Access to food is a basic right.",
+            aboutL2: "<strong>Bridging Resource Gaps:</strong> While local restaurants discard surplus food daily, people nearby struggle. Our map <span class='highlight'>bridges this information gap</span>.",
+            aboutL3: "<strong>Community Mutual Aid:</strong> Initiatives like 'surplus food sharing' or 'community fridges' foster a more inclusive, supportive, and resilient local community.",
+            uglyTitle: "The Ugly Food Movement",
+            uglyP1: "Visually imperfect fruits and vegetables are frequently discarded without a second thought, despite being nutritionally identical to their flawless counterparts.",
+            uglyQuote: "\"Don't judge a food by its look. Ugly food, same good!\" 🥳",
+            uglyC1T: "Commercial Definition", uglyC1P: "Flawless look, leading to higher selection costs and severe farm-to-table resource waste.",
+            uglyC2T: "Imperfect But Good", uglyC2P: "Unique shapes, possessing identical nutrients and natural taste.",
+            uglyH1: "Start From Daily Life",
+            uglyP2: "We challenge the common stigma. Students are encouraged to <span class='highlight'>order only what they can finish</span> and accept ugly produce as meaningful acts of social responsibility.",
+            colTitle: "End of Semester Surplus Collection",
+            colP1: "At the end of semesters, many students moving out discard unopened snacks and daily necessities. Our project collects these items to prevent waste.",
+            colH1: "📦 Acceptable Items",
+            colL1: "<strong>Instant Staple Foods:</strong> Unopened instant noodles, canned food (braised gluten, minced meat, mackerel), and instant oatmeal.",
+            colL2: "<strong>Snacks & Dry Goods:</strong> Cookies, crackers, chocolate, nuts, and any unexpired boxed snacks or chocolate bars.",
+            colL3: "<strong>Beverages & Daily Supplies:</strong> Sealed UHT milk, drinks, ready-to-eat microwave meal packs, and unused travel-size toiletries.",
+            colH2: "🏃 How to Join?",
+            colP2: "Collection stations will be set up during the final two weeks of the semester. All items will be cataloged and delivered directly to local partner food banks.",
+            colBtn: "✨ Fill Donation Intention Form ✨"
+        }
+    };
+
+    let currentLang = 'zh';
+
+    function applyLang() {
+        const t = i18n[currentLang];
+        document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : 'en';
+        
+        document.getElementById('m-about').textContent = t.mAbout;
+        document.getElementById('m-ugly').textContent = t.mUgly;
+        document.getElementById('m-collect').textContent = t.mCollect;
+        document.getElementById('m-map').textContent = t.mMap;
+        document.getElementById('lang-toggle').textContent = t.langBtn;
+
+        document.getElementById('hero-title').textContent = t.heroTitle;
+        document.getElementById('hero-subtitle').textContent = t.heroSubtitle;
+        document.getElementById('hero-btn').textContent = t.heroBtn;
+
+        document.getElementById('about-title').textContent = t.aboutTitle;
+        document.getElementById('about-p1').textContent = t.aboutP1;
+        document.getElementById('about-d1-num').textContent = t.aboutD1Num;
+        document.getElementById('about-d1-txt').textContent = t.aboutD1Txt;
+        document.getElementById('about-d2-num').textContent = t.aboutD2Num;
+        document.getElementById('about-d2-txt').textContent = t.aboutD2Txt;
+        document.getElementById('about-h1').textContent = t.aboutH1;
+        document.getElementById('about-l1').innerHTML = t.aboutL1;
+        document.getElementById('about-l2').innerHTML = t.aboutL2;
+        document.getElementById('about-l3').innerHTML = t.aboutL3;
+
+        document.getElementById('ugly-title').textContent = t.uglyTitle;
+        document.getElementById('ugly-p1').textContent = t.uglyP1;
+        document.getElementById('ugly-quote').textContent = t.uglyQuote;
+        document.getElementById('ugly-c1-t').textContent = t.uglyC1T;
+        document.getElementById('ugly-c1-p').textContent = t.uglyC1P;
+        document.getElementById('ugly-c2-t').textContent = t.uglyC2T;
+        document.getElementById('ugly-c2-p').textContent = t.uglyC2P;
+        document.getElementById('ugly-h1').textContent = t.uglyH1;
+        document.getElementById('ugly-p2').innerHTML = t.uglyP2;
+
+        document.getElementById('col-title').textContent = t.colTitle;
+        document.getElementById('col-p1').textContent = t.colP1;
+        document.getElementById('col-h1').textContent = t.colH1;
+        document.getElementById('col-l1').innerHTML = t.colL1;
+        document.getElementById('col-l2').innerHTML = t.colL2;
+        document.getElementById('col-l3').innerHTML = t.colL3;
+        document.getElementById('col-h2').textContent = t.colH2;
+        document.getElementById('col-p2').textContent = t.colP2;
+        document.getElementById('col-btn').textContent = t.colBtn;
+    }
+
+    // 漢堡按鈕展開與收合的點擊事件監聽
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const navMenu = document.getElementById('navMenu');
+    
+    menuToggleBtn.addEventListener('click', () => {
+        navMenu.classList.toggle('active'); 
+    });
+
+    // 點擊選單連結後，手機版選單會自動收合
+    const navLinks = document.querySelectorAll('.nav-menu a, .nav-menu button');
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                navMenu.classList.remove('active');
+            }
+        });
+    });
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        applyLang();
+    });
+
+    const sections = document.querySelectorAll('section');
+    const navItems = document.querySelectorAll('.nav-menu a:not(.map-btn):not(#lang-toggle)');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 120) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navItems.forEach(item => {
+            item.classList.remove('active');
+            if (item.getAttribute('href') === `#${current}`) {
+                item.classList.add('active');
+            }
+        });
+    });
+
+    applyLang();
+</script>
+</body>
+</html>
